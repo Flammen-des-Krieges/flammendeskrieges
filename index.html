@@ -1,1 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FDK Servers</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⛏️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{
+  --grass:#5d9b3a; --grass-d:#4a7f2c; --dirt:#7a5230; --dirt-d:#654225;
+  --stone:#8b8b8b; --deep:#1e1f24; --deep-2:#2a2c33; --text:#ecece6; --muted:#b4b6bd; --gold:#f5c542;
+  --pix:"Press Start 2P",ui-monospace,monospace; --body:"VT323",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--deep);color:var(--text);font-family:var(--body);font-size:1.45rem;line-height:1.35}
+a{color:var(--gold)}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+
+/* Botón estilo menú de Minecraft */
+.mc-btn{font-family:var(--pix);font-size:.8rem;color:#fff;text-decoration:none;display:inline-block;cursor:pointer;
+  padding:16px 22px;background:var(--stone);border:4px solid;border-color:#d8d8d8 #3a3a3a #3a3a3a #d8d8d8;
+  text-shadow:2px 2px 0 #3b3b3b;box-shadow:0 0 0 4px #000}
+.mc-btn:hover{background:#7b86c9}
+.mc-btn:active{border-color:#3a3a3a #d8d8d8 #d8d8d8 #3a3a3a}
+.mc-btn:focus-visible,a:focus-visible{outline:4px solid var(--gold);outline-offset:4px}
+.mc-btn.green{background:var(--grass)}
+.mc-btn.green:hover{background:#74b84a}
+
+/* Hero con terreno de bloques */
+header{background:linear-gradient(#6fb1e8 0,#a9d3f2 100%);position:relative;padding:48px 0 0;text-align:center;overflow:hidden}
+.sun{position:absolute;top:28px;right:9%;width:56px;height:56px;background:#fff7b0;box-shadow:0 0 0 8px #ffeb70}
+.cloud{position:absolute;height:24px;background:#fff;opacity:.95;box-shadow:24px -16px 0 #fff,48px 0 0 #fff}
+.c1{width:48px;top:60px;left:8%}.c2{width:72px;top:120px;left:58%}
+h1{font-family:var(--pix);font-size:clamp(1.6rem,6vw,3.2rem);margin:56px 0 12px;color:#fff;line-height:1.25;
+  text-shadow:4px 4px 0 #2d4a1b,-2px -2px 0 #2d4a1b,4px -2px 0 #2d4a1b,-2px 4px 0 #2d4a1b;position:relative}
+.sub{font-size:1.9rem;color:#16324a;margin:0 0 28px;position:relative}
+.ip-row{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;align-items:center;margin-bottom:28px;position:relative}
+.ip-box{font-family:var(--pix);font-size:.85rem;background:#000;color:#fff;padding:16px 18px;border:4px solid #555}
+.status{display:inline-flex;gap:10px;align-items:center;background:#000;color:#fff;padding:6px 14px;margin-bottom:36px;position:relative;font-size:1.5rem}
+.dot{width:14px;height:14px;background:#888}
+.on .dot{background:#55ff55}.off .dot{background:#ff5555}
+.terrain{height:96px;background:
+  repeating-conic-gradient(var(--grass) 0 25%,var(--grass-d) 0 50%) 0 0/32px 32px;
+  border-bottom:32px solid transparent;position:relative}
+.dirt{height:128px;background:repeating-conic-gradient(var(--dirt) 0 25%,var(--dirt-d) 0 50%) 0 0/32px 32px}
+.terrain{height:32px;border:0}
+
+section{padding:56px 0}
+h2{font-family:var(--pix);font-size:1.1rem;line-height:1.5;margin:0 0 24px;color:var(--gold);text-shadow:3px 3px 0 #000}
+.panel{background:var(--deep-2);border:4px solid #000;box-shadow:inset 4px 4px 0 #3c3f48,inset -4px -4px 0 #17181c;padding:24px}
+ol.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:16px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:48px 1fr;gap:16px;align-items:start}
+ol.steps li::before{content:counter(s);font-family:var(--pix);font-size:.9rem;background:var(--grass);color:#fff;width:48px;height:48px;
+  display:grid;place-items:center;border:4px solid #000;text-shadow:2px 2px 0 #2d4a1b}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.rule b{color:var(--grass);font-weight:normal;font-family:var(--pix);font-size:.7rem;display:block;margin-bottom:8px;line-height:1.5}
+.rule p{margin:0;color:var(--muted)}
+.cta{text-align:center}
+footer{background:var(--dirt-d);text-align:center;padding:32px 20px;font-size:1.3rem;color:#e8d9c5;border-top:8px solid var(--grass)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:#000;color:#fff;font-family:var(--pix);
+  font-size:.7rem;padding:14px 18px;border:4px solid var(--grass);transition:transform .2s}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.toast{transition:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="sun" aria-hidden="true"></div>
+  <div class="cloud c1" aria-hidden="true"></div>
+  <div class="cloud c2" aria-hidden="true"></div>
+  <div class="wrap">
+    <h1>FDK Servers</h1>
+    <p class="sub">Nuestro servidor de Minecraft, hecho entre amigos.</p>
+    <div class="ip-row">
+      <span class="ip-box" id="ip">play.ejemplo.com</span>
+      <button class="mc-btn green" id="copy" type="button">Copiar IP</button>
+    </div>
+    <div class="status" id="status" aria-live="polite"><span class="dot"></span><span id="status-text">Consultando estado…</span></div>
+  </div>
+  <div class="terrain" aria-hidden="true"></div>
+</header>
+<div class="dirt" aria-hidden="true"></div>
+
+<main class="wrap">
+  <section id="unirse">
+    <h2>Cómo unirse</h2>
+    <div class="panel">
+      <ol class="steps">
+        <li><span>Abre Minecraft Java Edition con la versión <b id="version">1.21.1</b>.</span></li>
+        <li><span>Instala el modpack del servidor (botón de descarga más abajo).</span></li>
+        <li><span>Ve a <i>Multijugador</i> → <i>Añadir servidor</i> y pega la IP.</span></li>
+        <li><span>Entra y avisa en Discord para que te den acceso.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="reglas">
+    <h2>Reglas del servidor</h2>
+    <div class="grid">
+      <div class="panel rule"><b>Respeto</b><p>Trata bien a todos. Nada de insultos ni acoso.</p></div>
+      <div class="panel rule"><b>Sin grief</b><p>No destruyas ni robes construcciones ajenas.</p></div>
+      <div class="panel rule"><b>Juego limpio</b><p>Sin hacks, duplicación de ítems ni exploits.</p></div>
+      <div class="panel rule"><b>Cuida el servidor</b><p>Evita granjas y máquinas que causen lag.</p></div>
+    </div>
+  </section>
+
+  <section id="descargas" class="cta">
+    <h2>Descargas y comunidad</h2>
+    <p>Todo lo que necesitas para entrar, en un solo lugar.</p>
+    <p style="display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-top:28px">
+      <a class="mc-btn green" href="#" id="dl">Descargar modpack</a>
+      <a class="mc-btn" href="#" id="discord">Unirse a Discord</a>
+    </p>
+  </section>
+</main>
+
+<footer>FDK Servers · No afiliado con Mojang ni Microsoft.</footer>
+<div class="toast" id="toast" role="status">¡IP copiada!</div>
+
+<script>
+// ===== Edita estos datos =====
+const SERVER_IP = "play.ejemplo.com";                // IP o dominio del servidor
+const VERSION   = "1.21.1";                          // Versión de Minecraft
+const DISCORD   = "https://discord.gg/TU-INVITACION"; // Enlace de invitación
+const MODPACK   = "https://github.com/TU-ORG/TU-REPO/releases/latest"; // Descarga del modpack
+// =============================
+
+document.getElementById("ip").textContent = SERVER_IP;
+document.getElementById("version").textContent = VERSION;
+document.getElementById("discord").href = DISCORD;
+document.getElementById("dl").href = MODPACK;
+
+const toast = document.getElementById("toast");
+function showToast(msg){
+  toast.textContent = msg; toast.classList.add("show");
+  setTimeout(()=>toast.classList.remove("show"), 1800);
+}
+
+document.getElementById("copy").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(SERVER_IP);
+    showToast("¡IP copiada!");
+  } catch (e) {
+    const r = document.createRange(); r.selectNodeContents(document.getElementById("ip"));
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    showToast("Selecciona y copia la IP");
+  }
+});
+
+// Estado en vivo (API pública de mcsrvstat.us)
+(async () => {
+  const box = document.getElementById("status"), txt = document.getElementById("status-text");
+  try {
+    const res = await fetch("https://api.mcsrvstat.us/3/" + encodeURIComponent(SERVER_IP));
+    const d = await res.json();
+    if (d.online) {
+      box.classList.add("on");
+      txt.textContent = "En línea · " + d.players.online + "/" + d.players.max + " jugadores";
+    } else {
+      box.classList.add("off");
+      txt.textContent = "Servidor apagado";
+    }
+  } catch (e) {
+    txt.textContent = "Estado no disponible";
+  }
+})();
+</script>
+</body>
+</html>
 
